@@ -1,0 +1,17 @@
+# Rust / Cargo build output
+src-tauri/target/
+target/
+
+# Generated binaries & archives
+dist/
+*.exe
+*.zip
+
+# Tauri generated schemas
+src-tauri/gen/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

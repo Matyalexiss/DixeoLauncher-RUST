@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #logo {
+      max-width: 560px;
+      max-height: 350px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 32px rgba(0, 0, 0, 0.85));
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #logo.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <img id="logo" src="assets/launcher-logo.png" alt="DixeoLauncher" draggable="false" />
+  <script>
+    const logo = document.getElementById("logo");
+    function playAnim() {
+      logo.classList.remove("show");
+      void logo.offsetWidth;
+      logo.classList.add("show");
+      setTimeout(() => logo.classList.remove("show"), 1850);
+    }
+    if (window.__TAURI__ && window.__TAURI__.event) {
+      window.__TAURI__.event.listen("launcher://play-splash", playAnim);
+    }
+  </script>
+</body>
+</html>

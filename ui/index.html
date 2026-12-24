@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DixeoLauncher</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="transparent-root" id="rootPane">
+    <div class="window-shell">
+      <div class="window-layout">
+
+        <!-- Barra Superior Limpia (42px) -->
+        <header class="top-bar" id="topBar" data-tauri-drag-region>
+          <div class="top-bar-left" data-tauri-drag-region>
+            <img src="assets/logo.png" alt="Logo" class="brand-logo" draggable="false" />
+            <span class="top-title-primary" data-tauri-drag-region>DIXEO LAUNCHER</span>
+            <span class="version-pill" id="versionBadgeLabel" data-tauri-drag-region>v1.0.3 · 1.21.4</span>
+            <button id="serverStatusButton" class="server-status-badge" title="Estado en vivo del servidor del evento (clic para actualizar)">
+              ● SERVIDOR · Verificando...
+            </button>
+          </div>
+
+          <div class="top-bar-spacer" data-tauri-drag-region></div>
+
+          <div class="top-bar-right">
+            <button id="discordButton" class="top-discord-btn" title="Unirse al Discord oficial del evento">DISCORD</button>
+            <button id="settingsTopButton" class="top-icon-btn" title="Configuración">⚙</button>
+            <button id="minimizeButton" class="top-icon-btn" title="Minimizar">—</button>
+            <button id="closeButton" class="top-close-btn" title="Cerrar lanzador">✕</button>
+          </div>
+        </header>
+
+        <!-- Zona Central Hero -->
+        <main class="hero-canvas">
+          <div class="hero-gradient-overlay"></div>
+          <div class="hero-ambient-glow"></div>
+
+          <!-- Panel Editorial Inferior Izquierdo -->
+          <div class="hero-info-box entrance-anim" id="heroInfoBox">
+            <p class="hero-description">
+              Sincronización automática de mods, optimización de memoria y acceso directo al servidor.
+            </p>
+          </div>
+
+          <!-- Identidad Visual Inferior Derecha -->
+          <div class="brand-corner-box entrance-anim" id="brandCornerBox">
+            <img src="assets/logo_escondidas.png" alt="Las Escondidas Simbólicas" class="hero-logo-escondidas" draggable="false" />
+          </div>
+        </main>
+
+        <!-- Barra Inferior de Acción (92px) -->
+        <footer class="bottom-bar">
+          <!-- Perfil de Jugador -->
+          <div class="player-profile">
+            <div class="avatar-frame" id="avatarContainer">
+              <img id="avatarImageView" class="avatar-img" alt="Avatar" draggable="false" />
+            </div>
+            <div class="player-input-col">
+              <input
+                type="text"
+                id="usernameField"
+                class="username-input"
+                placeholder="Tu nombre de jugador"
+                maxlength="16"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="accountHintLabel" class="account-sub-label">Perfil del evento · Acceso rápido</span>
+            </div>
+          </div>
+
+          <!-- Centro: Estado y Progreso -->
+          <div class="status-container" id="statusContainer" style="visibility: hidden;">
+            <div class="status-row">
+              <span id="statusLabel" class="status-label"></span>
+              <span id="progressDetailLabel" class="status-detail-pill" style="display: none;"></span>
+            </div>
+            <div class="slim-progress-bar" id="launchProgressBar" style="display: none;">
+              <div class="bar" id="launchProgressFill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Derecha: Botones de Acción -->
+          <div class="action-buttons">
+            <button id="configureButton" class="btn-configure">CONFIGURAR</button>
+            <button id="playButton" class="btn-play">JUGAR</button>
+          </div>
+        </footer>
+
+      </div>
+
+      <!-- Modal de Configuración -->
+      <div class="modal-backdrop hidden" id="settingsModalBackdrop">
+        <div class="modal-card settings-modal-card" id="settingsModalCard">
+          <!-- Cabecera Modal -->
+          <div class="modal-header">
+            <div class="card-bar-cyan"></div>
+            <div class="modal-header-text">
+              <div class="modal-title">CONFIGURACIÓN DEL LANZADOR</div>
+              <div class="modal-subtitle">Personaliza el rendimiento, pantalla, almacenamiento y audio de tu experiencia</div>
+            </div>
+            <button id="closeModalTopBtn" class="top-icon-btn">✕</button>
+          </div>
+
+          <div class="modal-divider"></div>
+
+          <!-- Cuerpo Modular con Sidebar Lateral + Contenido -->
+          <div class="settings-body">
+            <aside class="settings-sidebar">
+              <button id="tabPerformanceBtn" class="settings-tab-btn settings-tab-btn-active">
+                <svg class="tab-icon" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+                <span>Rendimiento</span>
+              </button>
+              <button id="tabDisplayBtn" class="settings-tab-btn">
+                <svg class="tab-icon" viewBox="0 0 24 24"><path d="M3 4h18v12H3V4zm5 15h8v-2H8v2z"/></svg>
+                <span>Pantalla</span>
+              </button>
+              <button id="tabGeneralBtn" class="settings-tab-btn">
+                <svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4l-2.1 1.2.3 2.4-2.3.7-1.1 2.1-2.3-.5-1.5 1.9-1.5-1.9-2.3.5-1.1-2.1-2.3-.7.3-2.4L3 12l2.1-1.2-.3-2.4 2.3-.7L8.2 5.6l2.3.5L12 4.2l1.5 1.9 2.3-.5 1.1 2.1 2.3.7-.3 2.4L21 12z"/></svg>
+                <span>General</span>
+              </button>
+            </aside>
+
+            <section class="settings-content">
+              <!-- TAB 1: RENDIMIENTO -->
+              <div id="performancePane" class="tab-pane">
+                <div class="settings-card">
+                  <div class="card-top-row">
+                    <div>
+                      <div class="form-label">MEMORIA RAM ASIGNADA</div>
+                      <div class="card-sub-hint">Controla cuánta memoria puede usar Minecraft</div>
+                    </div>
+                    <div class="badge-group">
+                      <span id="ramQualityBadge" class="status-chip-good">ÓPTIMO</span>
+                      <span id="ramValueLabel" class="ram-value-pill">4.0 GB · 4096 MB</span>
+                    </div>
+                  </div>
+
+                  <div class="slider-wrap">
+                    <input type="range" id="ramSlider" class="tactical-slider" min="2" max="16" step="0.5" value="4" />
+                    <div class="slider-ticks" id="ramSliderTicks"></div>
+                  </div>
+
+                  <div class="chip-row">
+                    <span class="card-sub-hint">Rápido:</span>
+                    <button id="ramPreset2Btn" class="btn-preset-chip">2 GB</button>
+                    <button id="ramPreset4Btn" class="btn-preset-chip">4 GB</button>
+                    <button id="ramPreset6Btn" class="btn-preset-chip">6 GB</button>
+                    <button id="ramPreset8Btn" class="btn-preset-chip">8 GB</button>
+                    <button id="ramPreset12Btn" class="btn-preset-chip">12 GB</button>
+                  </div>
+
+                  <div id="ramSystemHintLabel" class="ram-hint-label">Detectando memoria del equipo...</div>
+                </div>
+
+                <div class="settings-card">
+                  <label class="tactical-checkbox">
+                    <input type="checkbox" id="optimizeJvmCheck" checked />
+                    <span class="checkbox-box"></span>
+                    <span>Optimización automática de memoria (G1GC de baja latencia)</span>
+                  </label>
+                  <div class="card-sub-hint checkbox-sub">
+                    Aplica parámetros recomendados de Java para reducir micro-tirones durante el evento.
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: PANTALLA -->
+              <div id="displayPane" class="tab-pane hidden-pane">
+                <div class="settings-card">
+                  <div class="card-top-row">
+                    <div>
+                      <div class="form-label">RESOLUCIÓN DE VENTANA</div>
+                      <div class="card-sub-hint">Define el tamaño inicial al abrir Minecraft</div>
+                    </div>
+                    <span id="aspectRatioBadge" class="ram-value-pill">16:9 · HD</span>
+                  </div>
+
+                  <div class="res-row">
+                    <input type="text" id="resWidthField" class="modal-input res-input" placeholder="1280" />
+                    <span class="form-label">×</span>
+                    <input type="text" id="resHeightField" class="modal-input res-input" placeholder="720" />
+                    <span class="card-sub-hint">px</span>
+                    <div class="spacer"></div>
+                    <button id="detectMonitorBtn" class="btn-secondary-small">Usar resolución del monitor</button>
+                  </div>
+
+                  <div class="chip-row">
+                    <button id="preset480Btn" class="btn-preset-chip">854×480</button>
+                    <button id="preset720Btn" class="btn-preset-chip">1280×720</button>
+                    <button id="preset900Btn" class="btn-preset-chip">1600×900</button>
+                    <button id="preset1080Btn" class="btn-preset-chip">1920×1080</button>
+                    <button id="preset1440Btn" class="btn-preset-chip">2560×1440</button>
+                  </div>
+                </div>
+
+                <div class="settings-card">
+                  <label class="tactical-checkbox">
+                    <input type="checkbox" id="fullscreenCheck" />
+                    <span class="checkbox-box"></span>
+                    <span>Iniciar Minecraft en pantalla completa</span>
+                  </label>
+                  <div class="card-sub-hint checkbox-sub">
+                    Oculta los bordes de ventana y adapta el juego automáticamente a tu pantalla principal.
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: GENERAL -->
+              <div id="generalPane" class="tab-pane hidden-pane">
+                <div class="settings-card">
+                  <div class="form-label">CARPETA DE INSTANCIA (.dixeolauncher)</div>
+                  <div class="folder-row">
+                    <input type="text" id="instanceDirField" class="modal-input folder-input" />
+                    <button id="browseBtn" class="btn-secondary-small">Cambiar...</button>
+                    <button id="openFolderBtn" class="btn-secondary-small">Abrir carpeta</button>
+                  </div>
+                </div>
+
+                <div class="settings-card">
+                  <div class="card-top-row">
+                    <div class="form-label">VOLUMEN DE INTERFAZ</div>
+                    <div class="badge-group">
+                      <button id="muteToggleBtn" class="btn-preset-chip">Silenciar</button>
+                      <span id="volumeValueLabel" class="ram-value-pill">80%</span>
+                    </div>
+                  </div>
+                  <div class="slider-wrap">
+                    <input type="range" id="volumeSlider" class="tactical-slider" min="0" max="100" step="1" value="80" />
+                    <div class="slider-ticks">
+                      <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-card">
+                  <label class="tactical-checkbox">
+                    <input type="checkbox" id="closeOnLaunchCheck" />
+                    <span class="checkbox-box"></span>
+                    <span>Cerrar DixeoLauncher automáticamente al iniciar Minecraft</span>
+                  </label>
+                  <div class="verify-row">
+                    <div>
+                      <div class="card-inline-title">Integridad del paquete de mods</div>
+                      <div class="card-sub-hint">Comprueba que todos los archivos y recursos estén intactos.</div>
+                    </div>
+                    <button id="verifyModpackBtn" class="btn-secondary-small">Verificar archivos</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div id="validationErrorLabel" class="validation-error hidden-pane"></div>
+
+          <div class="modal-divider"></div>
+
+          <!-- Pie Modal -->
+          <div class="modal-footer">
+            <button id="resetBtn" class="btn-secondary-small">Restablecer valores</button>
+            <div class="spacer"></div>
+            <button id="cancelBtn" class="btn-configure modal-btn-h">Cancelar</button>
+            <button id="saveBtn" class="btn-save">Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de Instalación Automática de Java 21 -->
+      <div class="modal-backdrop hidden" id="javaInstallBackdrop">
+        <div class="modal-card java-modal-card" id="javaInstallCard">
+          <div class="modal-header">
+            <div class="card-bar-cyan"></div>
+            <div class="modal-header-text">
+              <div class="modal-title">PREPARANDO ENTORNO JAVA 21</div>
+              <div id="javaInstallStatusLabel" class="modal-subtitle">Descargando componentes necesarios... 0%</div>
+            </div>
+          </div>
+          <div class="slim-progress-bar java-progress-bar">
+            <div class="bar" id="javaInstallProgressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Elegante de Error In-App -->
+      <div class="modal-backdrop hidden" id="crashBackdrop">
+        <div class="modal-card-error crash-modal-card" id="crashCard">
+          <div class="modal-header">
+            <div class="card-bar-crimson"></div>
+            <div class="modal-header-text">
+              <div class="modal-title">NO SE PUDO INICIAR MINECRAFT</div>
+              <div class="modal-subtitle">Se detectó una interrupción durante el arranque del juego</div>
+            </div>
+            <button id="crashCloseXBtn" class="top-icon-btn">✕</button>
+          </div>
+          <div class="modal-divider"></div>
+          <div class="settings-card">
+            <div id="crashMessageLabel" class="error-detail-text">
+              Minecraft se cerró inesperadamente al iniciar.
+            </div>
+          </div>
+          <div class="modal-footer-right">
+            <button id="crashConfigBtn" class="btn-configure modal-btn-h">Abrir Configuración</button>
+            <button id="crashRetryBtn" class="btn-save">Reintentar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Obligatorio de Contraseña al pulsar JUGAR -->
+      <div class="modal-backdrop hidden" id="passwordBackdrop">
+        <div class="modal-card password-modal-card" id="passwordCard">
+          <div class="modal-header">
+            <div class="card-bar-cyan"></div>
+            <div class="modal-header-text">
+              <div class="modal-title">ACCESO AL SERVIDOR</div>
+              <div class="modal-subtitle">Ingresa la contraseña para jugar</div>
+            </div>
+          </div>
+          <div class="password-body">
+            <input
+              type="password"
+              id="playPasswordField"
+              class="username-input password-input"
+              placeholder="Contraseña de acceso"
+            />
+            <div id="passwordErrorLabel" class="error-detail-text error-red hidden-pane"></div>
+          </div>
+          <div class="modal-footer-right password-footer">
+            <button id="passwordCancelBtn" class="btn-configure pw-btn">Cancelar</button>
+            <button id="passwordContinueBtn" class="btn-save pw-btn-wide">Continuar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
