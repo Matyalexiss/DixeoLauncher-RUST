@@ -13,7 +13,12 @@ pub const DEFAULT_MODPACK_VERSION: &str = "1.0.3-EVENTO";
 pub const MINECRAFT_VERSION: &str = "1.21.4";
 pub const DEFAULT_FABRIC_LOADER_VERSION: &str = "0.18.4";
 pub const FABRIC_MAIN_CLASS: &str = "net.fabricmc.loader.impl.launch.knot.KnotClient";
-pub const PLAY_ACCESS_PASSWORD: &str = "Zeldalamejorsaga67";
+/// Hash SHA-256 de la contraseña de acceso al pulsar JUGAR (nunca se guarda en texto plano).
+/// Para cambiarla desde PowerShell:
+///   $b = [Text.Encoding]::UTF8.GetBytes("NUEVA_CLAVE")
+///   ([Security.Cryptography.SHA256]::Create().ComputeHash($b) | % { $_.ToString("x2") }) -join ""
+pub const PLAY_ACCESS_PASSWORD_SHA256: &str =
+    "8d2f17f61099398204e8766e9d158fe68f5d31aeba36c65caab391ad97492822";
 
 pub fn resolve_launcher_root_dir() -> PathBuf {
     if let Ok(app_data) = std::env::var("APPDATA") {

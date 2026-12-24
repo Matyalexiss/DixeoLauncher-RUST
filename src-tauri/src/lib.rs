@@ -3,9 +3,10 @@ pub mod services;
 
 use models::{
     format_clean_version, is_valid_username, LauncherConfig, LaunchOutcome, ProgressEvent,
-    ServerStatus, SystemMemoryInfo, DEFAULT_DISCORD_URL, PLAY_ACCESS_PASSWORD,
+    ServerStatus, SystemMemoryInfo, DEFAULT_DISCORD_URL, PLAY_ACCESS_PASSWORD_SHA256,
 };
 use services::{config, diagnostic as diag, java_runtime, launcher, modpack_sync, server_status, skin};
+use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -39,7 +40,21 @@ fn get_system_memory() -> SystemMemoryInfo {
 
 #[tauri::command]
 fn verify_play_password(password: String) -> bool {
-    password == PLAY_ACCESS_PASSWORD
+    let mut hasher = Sha256::new();
+    hasher.update(password.as_bytes());
+    let actual = hex::encode(hasher.finalize());
+    constant_time_eq(actual.as_bytes(), PLAY_ACCESS_PASSWORD_SHA256.as_bytes())
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
 }
 
 #[tauri::command]
