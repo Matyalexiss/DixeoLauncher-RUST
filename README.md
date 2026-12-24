@@ -1,6 +1,8 @@
 # DixeoLauncher-RUST
 
-Lanzador oficial ligero de **DixeoLauncher** construido en **Rust + Tauri v2** para el evento **Las Escondidas Simbólicas** (Minecraft `1.21.4` + Fabric).
+Lanzador ligero de código abierto de **DixeoLauncher** construido en **Rust + Tauri v2** para **Las Escondidas Simbólicas** (Minecraft `1.21.4` + Fabric).
+
+Repositorio original (Java/JavaFX): [Matyalexiss/DixeoLauncher](https://github.com/Matyalexiss/DixeoLauncher)
 
 ## Características
 - Interfaz ligera sin bordes y transparente (`1060×640`) usando WebView2 del sistema.
@@ -12,7 +14,8 @@ Lanzador oficial ligero de **DixeoLauncher** construido en **Rust + Tauri v2** p
 - Configuración compartida en `%APPDATA%\.dixeolauncher\launcher_config.json`.
 - Sonidos de interfaz y pantalla splash de inicio.
 
-## Distribución y uso
-La generación, compilación y distribución de ejecutables oficiales (`.exe`) de **DixeoLauncher** **no es de libre acceso** y está reservada exclusivamente a sus mantenedores.
+## Firma de código (Code Signing)
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
-Descarga siempre la versión oficial desde los canales autorizados del evento. No redistribuyas ni generes compilaciones no oficiales.
+## Licencia
+Este proyecto está licenciado bajo la licencia [MIT](LICENSE).
