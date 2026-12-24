@@ -1,0 +1,74 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Build DixeoLauncher (release)
+        working-directory: src-tauri
+        run: cargo build --release --features tauri/custom-protocol
+
+      - name: Package executable and zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "src-tauri/target/release/dixeo-launcher.exe" "dist/DixeoLauncher.exe" -Force
+          Compress-Archive -Path "dist/DixeoLauncher.exe" -DestinationPath "dist/DixeoLauncher.zip" -Force
+
+      - name: Upload build artifacts
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: DixeoLauncher-unsigned
+          path: |
+            dist/DixeoLauncher.exe
+            dist/DixeoLauncher.zip
+          if-no-files-found: error
+
+      # Descomentar cuando SignPath Foundation apruebe el proyecto y hayas
+      # agregado el secret SIGNPATH_API_TOKEN en GitHub Settings -> Secrets:
+      #
+      # - name: Sign with SignPath
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: "<TU-ORGANIZATION-ID>"
+      #     project-slug: "dixeolauncher"
+      #     signing-policy-slug: "release-signing"
+      #     github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: "dist-signed"
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/DixeoLauncher.exe
+            dist/DixeoLauncher.zip
+          body: |
+            Release automático de **DixeoLauncher** (`${{ github.ref_name }}`).
+
+            Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
