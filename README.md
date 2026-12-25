@@ -14,8 +14,5 @@ Repositorio original (Java/JavaFX): [Matyalexiss/DixeoLauncher](https://github.c
 - Configuración compartida en `%APPDATA%\.dixeolauncher\launcher_config.json`.
 - Sonidos de interfaz y pantalla splash de inicio.
 
-## Firma de código (Code Signing)
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
 ## Licencia
 Este proyecto está licenciado bajo la licencia [MIT](LICENSE).
